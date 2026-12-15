@@ -1,0 +1,1086 @@
+/* ==========================================================================
+   VINCENT CAFE (عالم فنسنت) — LIVING ARCHITECTURAL SKETCH & SANCTUARY
+   Day: Soft Warm White (#FAF7F0) + Antique Gold Outlines (#B08234)
+   Night: Deep Van Gogh Midnight Blue (#071124) + Crisp White Outlines (#F4F1EA)
+   ========================================================================== */
+
+:root,
+[data-theme="day"] {
+  --bg: #FAF7F0;
+  --plane-lit: #FDFCF8;
+  --plane-mid: #F3ECE0;
+  --plane-deep: #E8DEC9;
+  --floor-shadow: rgba(165, 120, 46, 0.13);
+  --line: #A97B2E;
+  --line-soft: rgba(169, 123, 46, 0.56);
+  --line-faint: rgba(169, 123, 46, 0.22);
+  --accent: #C88A36;
+  --accent-cobalt: #1E4477;
+  --text: #2B2116;
+  --text-muted: rgba(43, 33, 22, 0.72);
+  --sheet-bg: #FCF9F2;
+  --sheet-border: #A97B2E;
+  --backdrop: rgba(34, 24, 12, 0.44);
+
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-script: 'Caveat', cursive;
+  --font-arabic: 'Amiri', serif;
+  --font-mono: 'IBM Plex Mono', monospace;
+}
+
+[data-theme="night"] {
+  --bg: #071124;
+  --plane-lit: #0E1F3D;
+  --plane-mid: #0A162D;
+  --plane-deep: #050C1A;
+  --floor-shadow: rgba(0, 0, 0, 0.44);
+  --line: #F4F1EA;
+  --line-soft: rgba(244, 241, 234, 0.55);
+  --line-faint: rgba(244, 241, 234, 0.2);
+  --accent: #E8B858;
+  --accent-cobalt: #8BB4F0;
+  --text: #F4F1EA;
+  --text-muted: rgba(244, 241, 234, 0.74);
+  --sheet-bg: #0B1933;
+  --sheet-border: rgba(244, 241, 234, 0.85);
+  --backdrop: rgba(3, 8, 18, 0.68);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-serif);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.65s ease, color 0.5s ease;
+}
+
+.vincent-world-root {
+  position: relative;
+  width: 100vw;
+  height: 100svh;
+  background-color: var(--bg);
+  overflow: hidden;
+  transition: background-color 0.65s ease;
+}
+
+.sr-seo-landmark {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.vincent-world-root.lang-ar {
+  font-family: var(--font-arabic);
+}
+
+/* Tactile Cotton-Rag Paper Grain */
+.canvas-paper-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 900;
+  opacity: 0.045;
+  background-image: radial-gradient(rgba(140, 105, 45, 0.75) 0.75px, transparent 0.75px);
+  background-size: 14px 14px;
+}
+
+/* ==========================================================================
+   ACT 1 & ACT 2: BRUSHSTROKE INTRO & 5-OBJECT ORBITAL SPIN
+   ========================================================================== */
+.entrance-overlay {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+  overflow: hidden;
+}
+
+.entrance-skip-btn {
+  position: fixed;
+  right: 1.75rem;
+  bottom: calc(1.5rem + env(safe-area-inset-bottom));
+  background: transparent;
+  border: 1px solid var(--line-soft);
+  color: var(--line);
+  padding: 0.45rem 0.95rem;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+  z-index: 250;
+  opacity: 0.72;
+  transition: opacity 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.entrance-skip-btn:hover {
+  opacity: 1;
+  background-color: var(--line);
+  color: var(--bg);
+}
+
+.stage-morph .entrance-skip-btn {
+  z-index: 420;
+  color: #FFF4C8;
+  border-color: rgba(255, 224, 102, 0.45);
+  background: rgba(7, 17, 36, 0.38);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+.stage-morph .entrance-skip-btn:hover {
+  background-color: #FFE066;
+  border-color: #FFE066;
+  color: #071124;
+}
+
+/* Act 1: Real Tip-Tracked Calligraphic Brush Drawing "Vincent Cafe" */
+.act1-calligraphy-stage {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  transition: opacity 0.48s ease, filter 0.48s ease, transform 0.48s ease;
+}
+
+.act1-calligraphy-stage.is-dissolving {
+  opacity: 0;
+  filter: blur(8px);
+  transform: scale(1.04);
+}
+
+.calligraphy-board {
+  position: relative;
+  width: min(860px, 94vw);
+  aspect-ratio: 920 / 280;
+}
+
+.calligraphy-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+}
+
+.tracked-brush-anchor {
+  position: absolute;
+  width: clamp(130px, 21vw, 210px);
+  pointer-events: none;
+  z-index: 25;
+  transform-origin: 89% 11%;
+  transition: opacity 0.16s ease;
+  will-change: left, top, transform;
+}
+
+.tracked-brush-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(8px 16px 20px rgba(30, 20, 8, 0.26));
+}
+
+/* Act 2 & 3: First-Person 360° Surround Spin (No Ring!) + Dismorphic Canvas Dive */
+.first-person-surround-viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.surround-cylinder-world {
+  position: relative;
+  width: 0;
+  height: 0;
+}
+
+.surround-object-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+  will-change: transform, opacity, filter;
+}
+
+.surround-object-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 22px 36px rgba(20, 14, 6, 0.28));
+}
+
+.dismorphic-portal-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100svh;
+  pointer-events: none;
+  z-index: 350;
+}
+
+/* ==========================================================================
+   ACT 3: INSIDE THE DRAWN CAFE ROOM (ZERO NAVBAR, ALL DIEGETIC)
+   ========================================================================== */
+.sanctuary-viewport-shell {
+  position: relative;
+  width: 100vw;
+  height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+.room-canvas-frame {
+  position: relative;
+  width: min(100vw, calc(100svh * (1600 / 960)));
+  aspect-ratio: 1600 / 960;
+  max-height: 100svh;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.room-architecture-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.room-architecture-svg line,
+.room-architecture-svg path,
+.room-architecture-svg polygon,
+.room-architecture-svg rect,
+.room-architecture-svg ellipse,
+.room-architecture-svg circle {
+  transition: stroke 0.55s ease, fill 0.65s ease;
+}
+
+/* ==========================================================================
+   INTERACTIVE HERO OBJECTS & DIEGETIC WORLD CONTROLS
+   ========================================================================== */
+.hero-object-hotspot,
+.diegetic-hotspot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+  outline: none;
+  z-index: 20;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), filter 0.32s ease;
+}
+
+.hero-object-hotspot:hover,
+.hero-object-hotspot:focus-visible {
+  transform: translate(-50%, -53%) scale(1.065);
+  z-index: 45;
+}
+
+.hero-cutout-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 12px 20px rgba(18, 12, 5, 0.28));
+  transition: filter 0.3s ease;
+}
+
+[data-theme="night"] .hero-cutout-img {
+  filter: drop-shadow(0 12px 24px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 18px rgba(232, 184, 88, 0.16));
+}
+
+.hero-object-hotspot:hover .hero-cutout-img {
+  filter: drop-shadow(0 16px 28px rgba(200, 138, 54, 0.42));
+}
+
+.brush-resting-angle {
+  transform: rotate(52deg);
+}
+
+/* Jazz Machine Active Glow & Floating Musical Notes */
+.jazz-hotspot.is-playing .hero-cutout-img {
+  filter: drop-shadow(0 14px 26px rgba(200, 138, 54, 0.52));
+}
+
+.floating-jazz-notes {
+  position: absolute;
+  top: -12%;
+  right: 8%;
+  width: 60px;
+  height: 70px;
+  pointer-events: none;
+}
+
+.j-note {
+  position: absolute;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
+  color: var(--accent);
+  opacity: 0;
+  animation: note-drift 2.8s ease-out infinite;
+}
+
+.j-note.n1 { left: 10%; animation-delay: 0s; }
+.j-note.n2 { left: 48%; animation-delay: 0.95s; }
+.j-note.n3 { left: 26%; animation-delay: 1.85s; }
+
+@keyframes note-drift {
+  0% {
+    transform: translateY(16px) scale(0.75) rotate(-10deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(-42px) translateX(14px) scale(1.15) rotate(14deg);
+    opacity: 0;
+  }
+}
+
+/* Diegetic Control 1: Clean Sun & Moon in Top-Left Corner of Front Window (Generous stationary centered hit pad!) */
+.sky-celestial-btn {
+  width: 8.6%;
+  height: 14%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 35;
+}
+
+.sky-celestial-btn:hover {
+  transform: translate(-50%, -50%);
+  z-index: 45;
+}
+
+.sky-celestial-btn:hover .celestial-svg {
+  transform: scale(1.14) rotate(12deg);
+}
+
+.celestial-svg {
+  width: 60%;
+  height: 60%;
+  display: block;
+  pointer-events: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Diegetic Control 2: Slightly Smaller (-3%) Floating Location Pin Outside Left Window (Stationary hit pad!) */
+.window-location-btn {
+  width: 7.4%;
+  height: 12.5%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 35;
+}
+
+.window-location-btn:hover {
+  transform: translate(-50%, -50%);
+  z-index: 45;
+}
+
+.location-pin-svg {
+  width: 66%;
+  height: auto;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 14px rgba(200, 138, 54, 0.32));
+  animation: pin-float-inner 3.4s ease-in-out infinite;
+  transition: transform 0.25s ease;
+}
+
+.window-location-btn:hover .location-pin-svg {
+  animation-play-state: paused;
+  transform: scale(1.12);
+}
+
+@keyframes pin-float-inner {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-7px); }
+}
+
+/* Non-Interactive Static Wall Portrait (1889 Van Gogh) & Non-Interactive Christmas Tree */
+.static-wall-portrait {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 15;
+}
+
+.static-christmas-tree-decor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 14;
+}
+
+.christmas-tree-img {
+  width: 100%;
+  height: auto;
+  display: block;
+  filter: drop-shadow(0 14px 24px rgba(20, 14, 5, 0.28));
+}
+
+[data-theme="night"] .christmas-tree-img {
+  filter: drop-shadow(0 14px 28px rgba(0, 0, 0, 0.72)) drop-shadow(0 0 22px rgba(245, 195, 88, 0.24));
+}
+
+/* Twinkling Jingle Bells & Holiday Fairy Lights Turning On and Off Across the Tree */
+.tree-jingle-twinkle {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, #FFFFFF 0%, var(--twinkle-color, #FFE680) 48%, transparent 100%);
+  box-shadow:
+    0 0 10px 3px var(--twinkle-color, #FFE680),
+    0 0 22px 6px rgba(255, 210, 77, 0.48);
+  pointer-events: none;
+  animation: jingle-light-blink var(--twinkle-dur, 2.2s) ease-in-out var(--twinkle-delay, 0s) infinite;
+}
+
+@keyframes jingle-light-blink {
+  0%, 100% {
+    opacity: 0.12;
+    transform: translate(-50%, -50%) scale(0.62);
+  }
+  48%, 56% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.28);
+  }
+}
+
+/* Falling Snowflakes Outside the Connected Panoramic Corner Window */
+.window-snowflake {
+  animation: window-snow-fall var(--snow-dur, 6.5s) linear var(--snow-delay, 0s) infinite;
+  will-change: transform;
+}
+
+@keyframes window-snow-fall {
+  0% {
+    transform: translate3d(0, -10px, 0);
+  }
+  50% {
+    transform: translate3d(var(--snow-drift, 12px), 185px, 0);
+  }
+  100% {
+    transform: translate3d(0, 385px, 0);
+  }
+}
+
+/* Right-Wall 3D Perspective Portraits (Van Gogh Real Face + Mohamed Coder Frame) */
+.right-wall-persp-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: perspective(680px) rotateY(-24deg) skewY(-7deg);
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.wall-portrait-hotspot:hover {
+  transform: translate(-50%, -52%) scale(1.06);
+}
+
+.portrait-brass-plaque {
+  margin-top: 5px;
+  padding: 1px 6px;
+  background-color: var(--bg);
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-size: clamp(6px, 0.52vw, 8.5px);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  white-space: nowrap;
+}
+
+/* Diegetic Control 3: Framed AR / EN Wall Painting */
+.lang-painting-btn,
+.map-painting-btn {
+  z-index: 18;
+}
+
+.lang-painting-btn:hover,
+.map-painting-btn:hover {
+  transform: translate(-50%, -52%) scale(1.06);
+  z-index: 45;
+}
+
+.framed-map-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.map-drawing-mat {
+  padding: 4%;
+}
+
+.lang-painting-frame {
+  width: 100%;
+  height: 100%;
+  background-color: var(--bg);
+  border: 2.5px solid var(--line);
+  padding: 6%;
+  box-shadow: 0 8px 18px rgba(0, 0, 0, 0.14);
+  transition: background-color 0.5s ease, border-color 0.5s ease;
+}
+
+.lang-painting-mat {
+  width: 100%;
+  height: 100%;
+  border: 1.2px solid var(--accent);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  background: linear-gradient(145deg, rgba(200, 138, 54, 0.11), rgba(30, 68, 119, 0.09));
+}
+
+.lang-word {
+  font-size: clamp(9px, 0.95vw, 15px);
+  font-weight: 700;
+  color: var(--line);
+  opacity: 0.55;
+  line-height: 1.05;
+  transition: opacity 0.2s ease, color 0.2s ease;
+}
+
+.lang-word.ar-word {
+  font-family: var(--font-arabic);
+}
+
+.lang-word.en-word {
+  font-family: var(--font-serif);
+  letter-spacing: 0.14em;
+}
+
+.lang-word.active {
+  opacity: 1;
+  color: var(--accent);
+}
+
+.lang-divider-stroke {
+  width: 54%;
+  height: 1.4px;
+  background-color: var(--accent);
+  opacity: 0.75;
+}
+
+/* Poetic Hover Callout Pill */
+.hotspot-tooltip {
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + 8px);
+  transform: translateX(-50%) translateY(6px);
+  background-color: var(--sheet-bg);
+  color: var(--text);
+  border: 1.2px solid var(--sheet-border);
+  padding: 0.38rem 0.72rem;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+  transition: opacity 0.22s ease, transform 0.22s ease;
+  z-index: 80;
+}
+
+.hotspot-tooltip strong {
+  font-family: var(--font-serif);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.lang-ar .hotspot-tooltip strong {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+}
+
+.hotspot-tooltip em {
+  font-family: var(--font-mono);
+  font-style: normal;
+  font-size: 9.5px;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.lang-ar .hotspot-tooltip em {
+  font-family: var(--font-arabic);
+  font-size: 12px;
+  letter-spacing: 0;
+}
+
+.hero-object-hotspot:hover .hotspot-tooltip,
+.hero-object-hotspot:focus-visible .hotspot-tooltip,
+.diegetic-hotspot:hover .hotspot-tooltip,
+.diegetic-hotspot:focus-visible .hotspot-tooltip {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Subtle Etched Floor Whisper */
+.room-floor-signature {
+  position: absolute;
+  left: 50%;
+  bottom: 1.4%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-size: clamp(11px, 1vw, 14px);
+  color: var(--line);
+  opacity: 0.78;
+  white-space: nowrap;
+  pointer-events: none;
+  background-color: var(--bg);
+  padding: 0.18rem 0.85rem;
+  border: 1px solid var(--line-faint);
+}
+
+.sig-brand {
+  font-weight: 700;
+  letter-spacing: 0.06em;
+}
+
+.sig-whisper {
+  font-style: italic;
+}
+
+/* ==========================================================================
+   GALLERY & CAFE MENU SHEETS (BILINGUAL AR / EN MODALS)
+   ========================================================================== */
+.sanctuary-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background-color: var(--backdrop);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 500;
+}
+
+.sanctuary-modal-sheet {
+  position: relative;
+  width: min(650px, 94vw);
+  max-height: 86svh;
+  overflow-y: auto;
+  background-color: var(--sheet-bg);
+  color: var(--text);
+  border: 2px solid var(--sheet-border);
+  padding: 2.2rem 2.4rem;
+  box-shadow: 0 28px 60px rgba(0, 0, 0, 0.35);
+}
+
+.modal-close-pill {
+  position: sticky;
+  top: 0;
+  float: inline-end;
+  background-color: var(--sheet-bg);
+  color: var(--text);
+  border: 1px solid var(--sheet-border);
+  padding: 0.35rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.modal-close-pill:hover {
+  background-color: var(--line);
+  color: var(--bg);
+}
+
+.modal-header-ornament {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.modal-mini-cutout {
+  width: 38px;
+  height: 38px;
+  object-fit: contain;
+}
+
+.modal-kicker {
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.lang-ar .modal-kicker,
+.lang-ar .loc-label,
+.lang-ar .sanctuary-action-link,
+.lang-ar .modal-close-pill {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+  font-size: 0.98rem;
+}
+
+.modal-serif-title {
+  font-size: clamp(1.65rem, 3.2vw, 2.25rem);
+  font-weight: 700;
+  line-height: 1.18;
+  margin: 0.25rem 0 0.75rem;
+}
+
+.modal-editorial-lead {
+  font-size: 1.12rem;
+  line-height: 1.65;
+  color: var(--text-muted);
+  margin: 0 0 1.5rem;
+}
+
+/* Café Category Tabs */
+.cafe-tabs-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin: 1rem 0 1.35rem;
+  padding-bottom: 0.85rem;
+  border-bottom: 1px solid var(--line-faint);
+}
+
+.cafe-tab-pill {
+  background: transparent;
+  color: var(--text);
+  border: 1px solid var(--line-soft);
+  padding: 0.42rem 0.88rem;
+  font-family: inherit;
+  font-size: 0.98rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.cafe-tab-pill.active,
+.cafe-tab-pill:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FAF7F0;
+}
+
+[data-theme="night"] .cafe-tab-pill.active {
+  color: #071124;
+}
+
+/* Menu Item Rows */
+.menu-items-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.menu-item-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px dashed var(--line-faint);
+}
+
+.menu-item-text {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.menu-item-name {
+  font-size: 1.14rem;
+  font-weight: 700;
+}
+
+.menu-item-detail {
+  font-size: 0.96rem;
+  color: var(--text-muted);
+}
+
+.menu-item-price {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--accent);
+  white-space: nowrap;
+}
+
+.menu-item-price.is-free {
+  border: 1px solid var(--accent);
+  padding: 0.12rem 0.5rem;
+}
+
+.menu-item-price small {
+  font-size: 0.75rem;
+  opacity: 0.8;
+}
+
+.workshop-callout-card {
+  margin-top: 1.5rem;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid var(--line-soft);
+  background: rgba(200, 138, 54, 0.07);
+}
+
+.workshop-callout-card h3 {
+  margin: 0 0 0.4rem;
+  font-size: 1.25rem;
+}
+
+.workshop-callout-card p {
+  margin: 0 0 1rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+}
+
+.vangogh-epigraph {
+  margin: 1.25rem 0 1.5rem;
+  padding: 0.85rem 1.2rem;
+  border-inline-start: 3px solid var(--accent);
+  font-style: italic;
+  font-size: 1.15rem;
+  line-height: 1.6;
+}
+
+.location-details-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+  margin: 1.25rem 0 1.6rem;
+}
+
+.loc-detail-block {
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line-faint);
+}
+
+.loc-label {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--accent);
+  margin-bottom: 0.4rem;
+}
+
+.loc-val {
+  margin: 0.2rem 0;
+  font-size: 1.06rem;
+  line-height: 1.5;
+}
+
+.location-cta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.sanctuary-action-link {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.68rem 1.25rem;
+  border: 1.5px solid var(--sheet-border);
+  color: var(--text);
+  text-decoration: none;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.sanctuary-action-link.primary,
+.sanctuary-action-link:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FAF7F0;
+}
+
+[data-theme="night"] .sanctuary-action-link.primary,
+[data-theme="night"] .sanctuary-action-link:hover {
+  color: #071124;
+}
+
+.toters-footnote {
+  margin: 1.25rem 0 0;
+  font-size: 0.95rem;
+  font-style: italic;
+  color: var(--text-muted);
+}
+
+/* Mohamed Creator / Coder Profile Modal */
+.creator-hero-row {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin: 0.85rem 0 1.25rem;
+}
+
+.creator-pfp-ring {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  border: 2px solid var(--accent);
+  overflow: hidden;
+  flex-shrink: 0;
+  background-color: var(--bg);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.2);
+}
+
+.creator-pfp-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 24%;
+}
+
+.creator-name {
+  margin: 0 0 0.35rem !important;
+}
+
+.creator-role-badge {
+  display: inline-block;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+  padding: 0.22rem 0.65rem;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.lang-ar .creator-role-badge {
+  font-family: var(--font-arabic);
+  letter-spacing: 0;
+  font-size: 0.95rem;
+}
+
+.creator-links-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.creator-contact-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem 1.15rem;
+  border: 1.5px solid var(--sheet-border);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.creator-contact-card.primary,
+a.creator-contact-card:hover {
+  background-color: var(--accent);
+  border-color: var(--accent);
+  color: #FAF7F0;
+}
+
+.creator-contact-card.primary .loc-label,
+a.creator-contact-card:hover .loc-label {
+  color: inherit;
+  opacity: 0.88;
+}
+
+[data-theme="night"] .creator-contact-card.primary,
+[data-theme="night"] a.creator-contact-card:hover {
+  color: #071124;
+}
+
+.creator-contact-card.is-pending {
+  opacity: 0.78;
+  border-style: dashed;
+}
+
+.creator-contact-val {
+  font-family: var(--font-mono);
+  font-size: 1.05rem;
+  letter-spacing: 0.05em;
+}
+
+@media (max-width: 640px) {
+  .creator-links-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ==========================================================================
+   MOBILE & TABLET PANORAMIC SANCTUARY (≤ 860px)
+   Keeps the architectural drawing tall & tactile — swipeable left-to-right!
+   ========================================================================== */
+@media (max-width: 860px) {
+  .sanctuary-viewport-shell {
+    justify-content: flex-start;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .room-canvas-frame {
+    height: 100svh;
+    width: calc(100svh * (1600 / 960));
+    max-width: none;
+  }
+
+  .sanctuary-modal-sheet {
+    padding: 1.5rem 1.25rem;
+    max-height: 88svh;
+  }
+
+  .location-details-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .lang-word {
+    font-size: 12px;
+  }
+}
