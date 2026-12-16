@@ -8,6 +8,11 @@ export const VINCENT_CONTENT = {
     replayIntro: 'Replay Entrance',
     spinCaption: 'Entering the studio...',
     roomWhisper: 'Touch any colored piece in the room — or watch the snow outside.',
+    mobileZones: {
+      studio: 'Studio & Jazz',
+      gallery: 'Gallery',
+      bistro: 'Menu & Wall',
+    },
     hotspots: {
       jazz: {
         label: 'Edison Phonograph',
@@ -230,6 +235,11 @@ export const VINCENT_CONTENT = {
     replayIntro: 'إعادة المشهد',
     spinCaption: 'ندخل عالم فنسنت...',
     roomWhisper: 'المس أي قطعة ملونة داخل المقهى — أو تأمل الثلج خلف النافذة.',
+    mobileZones: {
+      studio: 'المرسم والجاز',
+      gallery: 'اللوحات',
+      bistro: 'المنيو والجدار',
+    },
     hotspots: {
       jazz: {
         label: 'فونوغراف إديسون',

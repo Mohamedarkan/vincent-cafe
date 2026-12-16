@@ -1,8 +1,14 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 
 const pctX = (x) => `${(x / 1600) * 100}%`;
 const pctY = (y) => `${(y / 960) * 100}%`;
+
+const MOBILE_CAMERA_ANCHORS = {
+  studio: 0.16,
+  gallery: 0.54,
+  bistro: 0.88,
+};
 
 /**
  * Semi-3D Sculpted Vintage Café Pendant Lamp.
@@ -10,7 +16,8 @@ const pctY = (y) => `${(y / 960) * 100}%`;
  * socket neck, ribbed 3D dome shade with rolled rim thickness, recessed lit inner cavity,
  * and a warm glowing Edison filament bulb peeking out below.
  */
-function PendantLamp3D({ cx, dropY, scale = 1, isNight }) {
+function PendantLamp3D({ cx, dropY, scale = 1, isNight, canopyY = 5 }) {
+  const cordTop = canopyY + 12;
   return (
     <g className="semi3d-pendant-lamp">
       {/* Warm ambient light cone & radial glow */}
@@ -22,17 +29,17 @@ function PendantLamp3D({ cx, dropY, scale = 1, isNight }) {
       />
       <circle cx={cx} cy={dropY + 14 * scale} r={105 * scale} fill="url(#sconceWarmPool)" pointerEvents="none" />
 
-      {/* 3D Stepped Ceiling Canopy Rose at top ceiling edge */}
-      <ellipse cx={cx} cy="5" rx={18 * scale} ry={4.5 * scale} fill="var(--plane-deep)" stroke="var(--line)" strokeWidth="1.35" />
+      {/* 3D Stepped Ceiling Canopy Rose */}
+      <ellipse cx={cx} cy={canopyY} rx={18 * scale} ry={4.5 * scale} fill="var(--plane-deep)" stroke="var(--line)" strokeWidth="1.35" />
       <path
-        d={`M ${cx - 13 * scale} 5 Q ${cx} 15, ${cx + 13 * scale} 5 Z`}
+        d={`M ${cx - 13 * scale} ${canopyY} Q ${cx} ${canopyY + 10}, ${cx + 13 * scale} ${canopyY} Z`}
         fill="var(--plane-mid)"
         stroke="var(--line)"
         strokeWidth="1.35"
       />
       <rect
         x={cx - 3.5 * scale}
-        y="11"
+        y={canopyY + 6}
         width={7 * scale}
         height={6 * scale}
         rx="1.5"
@@ -41,12 +48,12 @@ function PendantLamp3D({ cx, dropY, scale = 1, isNight }) {
         strokeWidth="1.2"
       />
 
-      {/* Double-Line Braided Suspension Cord (Gives tangible thickness instead of 1px hairline) */}
+      {/* Double-Line Braided Suspension Cord */}
       <rect
         x={cx - 1.6}
-        y="17"
+        y={cordTop}
         width="3.2"
-        height={Math.max(10, dropY - 56 * scale - 17)}
+        height={Math.max(10, dropY - 56 * scale - cordTop)}
         fill="var(--plane-deep)"
         stroke="var(--line)"
         strokeWidth="1.15"
@@ -649,18 +656,74 @@ export default function CafeSanctuaryRoom({
   onOpenModal,
 }) {
   const scrollContainerRef = useRef(null);
+  const hasCenteredInitialRef = useRef(false);
+  const [activeZone, setActiveZone] = useState('gallery');
+  const [isTallPortrait, setIsTallPortrait] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.innerWidth <= 860 && window.innerHeight > window.innerWidth
+      : false
+  );
   const isNight = theme === 'night';
 
-  useEffect(() => {
+  const panToZone = useCallback((zoneKey, smooth = true) => {
     const el = scrollContainerRef.current;
     if (!el) return;
-    if (window.innerWidth <= 860 && el.scrollWidth > el.clientWidth) {
-      el.scrollLeft = (el.scrollWidth - el.clientWidth) * 0.24;
+    const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 2) return;
+
+    const anchor = MOBILE_CAMERA_ANCHORS[zoneKey] ?? 0.54;
+    const targetLeft = Math.max(0, Math.min(maxScroll, anchor * el.scrollWidth - el.clientWidth * 0.5));
+    setActiveZone(zoneKey);
+    if (smooth) {
+      el.scrollTo({ left: targetLeft, behavior: 'smooth' });
+    } else {
+      el.scrollLeft = targetLeft;
     }
   }, []);
 
+  useEffect(() => {
+    const updateViewportMode = () => {
+      const tall = window.innerWidth <= 860 && window.innerHeight > window.innerWidth;
+      setIsTallPortrait(tall);
+      if (tall && !hasCenteredInitialRef.current) {
+        requestAnimationFrame(() => {
+          panToZone('gallery', false);
+          hasCenteredInitialRef.current = true;
+        });
+      }
+    };
+
+    updateViewportMode();
+    window.addEventListener('resize', updateViewportMode);
+    return () => window.removeEventListener('resize', updateViewportMode);
+  }, [panToZone]);
+
+  useEffect(() => {
+    const el = scrollContainerRef.current;
+    if (!el) return undefined;
+
+    const handleScroll = () => {
+      const maxScroll = el.scrollWidth - el.clientWidth;
+      if (maxScroll <= 6) return;
+      const ratio = el.scrollLeft / maxScroll;
+      if (ratio < 0.28) {
+        setActiveZone('studio');
+      } else if (ratio > 0.74) {
+        setActiveZone('bistro');
+      } else {
+        setActiveZone('gallery');
+      }
+    };
+
+    el.addEventListener('scroll', handleScroll, { passive: true });
+    return () => el.removeEventListener('scroll', handleScroll);
+  }, []);
+
+  const lampCanopyY = isTallPortrait ? -175 : 5;
+
   return (
-    <div className="sanctuary-viewport-shell" ref={scrollContainerRef}>
+    <div className="sanctuary-viewport-shell" dir="ltr" ref={scrollContainerRef}>
+      <div className="room-pan-track">
       <motion.div
         className="room-canvas-frame"
         initial={{ opacity: 0, scale: 1.02 }}
@@ -669,6 +732,7 @@ export default function CafeSanctuaryRoom({
       >
         {/* ====================================================================
             LAYER 1: SEMI-3D ARCHITECTURAL PEN-AND-INK CAFE ROOM (1600 x 960)
+            (+ Extended Loft Ceiling y:-520..0 & Foreground Floor y:960..1460 on Tall Mobile!)
             ==================================================================== */}
         <svg
           className="room-architecture-svg"
@@ -691,8 +755,30 @@ export default function CafeSanctuaryRoom({
             </clipPath>
           </defs>
 
-          {/* Base Room Plaster */}
-          <rect x="0" y="0" width="1600" height="960" fill="var(--bg)" />
+          {/* Extended Plaster Canvas Backing (Covers Tall Portrait Loft & Foreground Floor Seamlessly) */}
+          <rect x="-80" y="-560" width="1760" height="2080" fill="var(--bg)" />
+
+          {/* Architectural Overhead Studio Loft Ceiling Vault & Perspective Beams (Revealed on Tall Mobile Viewports) */}
+          <g className="extended-studio-loft-ceiling" pointerEvents="none">
+            <polygon
+              points="-40,-520 1640,-520 1600,44 1236,146 396,134 0,24"
+              fill="var(--plane-mid)"
+              fillOpacity="0.18"
+            />
+            {/* Coffered perspective loft ceiling beams converging gently toward the crown cornice */}
+            <g stroke="var(--line-faint)" strokeWidth="1.15">
+              <line x1="210" y1="78" x2="-40" y2="-280" />
+              <line x1="535" y1="136" x2="365" y2="-520" />
+              <line x1="695" y1="138" x2="625" y2="-520" />
+              <line x1="855" y1="141" x2="875" y2="-520" />
+              <line x1="996" y1="143" x2="1125" y2="-520" />
+              <line x1="1150" y1="145" x2="1380" y2="-520" />
+              <line x1="1410" y1="96" x2="1640" y2="-265" />
+              {/* Transverse loft ceiling purlins */}
+              <polyline points="0,-105 385,-32 1245,-22 1600,-92" strokeOpacity="0.7" />
+              <polyline points="0,-245 372,-165 1258,-155 1600,-232" strokeOpacity="0.55" />
+            </g>
+          </g>
 
           {/* Subtle Semi-3D Wall Depth Shading on Left & Right Walls */}
           <polygon points="0,24 396,134 396,634 0,814" fill="var(--plane-mid)" fillOpacity="0.32" />
@@ -714,14 +800,24 @@ export default function CafeSanctuaryRoom({
           <polygon points="396,622 1236,632 1236,644 396,634" fill="var(--plane-mid)" stroke="var(--line)" strokeWidth="1.5" />
           <polygon points="1236,632 1600,836 1600,854 1236,644" fill="var(--plane-deep)" stroke="var(--line)" strokeWidth="1.5" />
 
-          {/* Delicate Perspective Hardwood Floorboards */}
+          {/* Delicate Perspective Hardwood Floorboards (Extrapolated Continuously to y=1460 for Tall Mobile Screens!) */}
           <g stroke="var(--line-faint)" strokeWidth="0.95">
-            <line x1="470" y1="635" x2="175" y2="960" />
-            <line x1="600" y1="637" x2="445" y2="960" />
-            <line x1="730" y1="638" x2="705" y2="960" />
-            <line x1="860" y1="640" x2="965" y2="960" />
-            <line x1="990" y1="641" x2="1225" y2="960" />
-            <line x1="1120" y1="643" x2="1490" y2="960" />
+            <line x1="335" y1="692" x2="-395" y2="1460" />
+            <line x1="470" y1="635" x2="-279" y2="1460" />
+            <line x1="600" y1="637" x2="205" y2="1460" />
+            <line x1="730" y1="638" x2="666" y2="1460" />
+            <line x1="860" y1="640" x2="1129" y2="1460" />
+            <line x1="990" y1="641" x2="1593" y2="1460" />
+            <line x1="1120" y1="643" x2="2073" y2="1460" />
+            <line x1="1256" y1="656" x2="2225" y2="1460" />
+            {/* Staggered Oak Cross-Plank Joints in Extended Foreground Floor */}
+            <line x1="34" y1="1038" x2="288" y2="1038" strokeOpacity="0.65" />
+            <line x1="686" y1="1054" x2="1002" y2="1054" strokeOpacity="0.65" />
+            <line x1="1322" y1="1042" x2="1632" y2="1042" strokeOpacity="0.65" />
+            <line x1="258" y1="1158" x2="676" y2="1158" strokeOpacity="0.6" />
+            <line x1="1046" y1="1172" x2="1434" y2="1172" strokeOpacity="0.6" />
+            <line x1="-45" y1="1276" x2="232" y2="1276" strokeOpacity="0.55" />
+            <line x1="670" y1="1290" x2="1088" y2="1290" strokeOpacity="0.55" />
           </g>
 
           {/* Perspective Woven Lounge Rug under Left Seating Zone */}
@@ -914,8 +1010,8 @@ export default function CafeSanctuaryRoom({
           {/* ==================================================================
               SEMI-3D SCULPTED CEILING PENDANT LAMPS & BUILT-IN 3D BOOKSHELF
               ================================================================== */}
-          <PendantLamp3D cx={535} dropY={162} scale={0.96} isNight={isNight} />
-          <PendantLamp3D cx={996} dropY={170} scale={0.94} isNight={isNight} />
+          <PendantLamp3D cx={535} dropY={162} scale={0.96} isNight={isNight} canopyY={lampCanopyY} />
+          <PendantLamp3D cx={996} dropY={170} scale={0.94} isNight={isNight} canopyY={lampCanopyY} />
 
           {/* Semi-3D Built-In Library Bookshelf */}
           <g className="semi3d-library-alcove" stroke="var(--line)" strokeWidth="1.35">
@@ -1609,13 +1705,46 @@ export default function CafeSanctuaryRoom({
           </span>
         </button>
 
-        {/* Quiet poetic room signature etched along bottom baseboard margin */}
+        {/* Quiet poetic room signature etched along bottom baseboard margin (Desktop / Landscape) */}
         <div className="room-floor-signature" dir={copy.dir}>
           <span className="sig-brand">{copy.brandTitle}</span>
           <span className="sig-dot">·</span>
           <span className="sig-whisper">{copy.roomWhisper}</span>
         </div>
       </motion.div>
+      </div>
+
+      {/* Diegetic 3-Landmark Floor-Ledge Camera Bar (Mobile Portrait Only — Fixed to Bottom Margin) */}
+      <nav
+        className={`mobile-floor-compass ${lang === 'ar' ? 'is-ar' : ''}`}
+        dir="ltr"
+        aria-label="Room camera landmarks"
+      >
+        <button
+          type="button"
+          className={`floor-compass-pill ${activeZone === 'studio' ? 'active' : ''}`}
+          onClick={() => panToZone('studio')}
+        >
+          <span className="compass-glyph" aria-hidden="true">♪</span>
+          <span className="compass-label">{copy.mobileZones.studio}</span>
+        </button>
+        <button
+          type="button"
+          className={`floor-compass-pill ${activeZone === 'gallery' ? 'active' : ''}`}
+          onClick={() => panToZone('gallery')}
+        >
+          <span className="compass-glyph" aria-hidden="true">★</span>
+          <span className="compass-label">{copy.mobileZones.gallery}</span>
+        </button>
+        <button
+          type="button"
+          className={`floor-compass-pill ${activeZone === 'bistro' ? 'active' : ''}`}
+          onClick={() => panToZone('bistro')}
+        >
+          <span className="compass-glyph" aria-hidden="true">☕</span>
+          <span className="compass-label">{copy.mobileZones.bistro}</span>
+        </button>
+      </nav>
     </div>
   );
 }

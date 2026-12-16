@@ -562,14 +562,15 @@ export default function EntranceSequence({ copy, onFinish }) {
       if (img && p < 0.39) {
         const mp = p / 0.39; // 0 -> 1 over first ~2.22 seconds
         const sliceCount = 80;
-        const zoom = 1.12 + Math.pow(mp, 2.05) * 5.4;
-        const drawW = 255 * zoom;
+        const baseObjScale = cw < 640 ? Math.max(0.56, cw / 660) : 1;
+        const zoom = 1.12 + Math.pow(mp, 2.05) * (cw < 640 ? 4.4 : 5.4);
+        const drawW = 255 * baseObjScale * zoom;
         const drawH = drawW * (img.naturalHeight / Math.max(1, img.naturalWidth));
         const sliceSrcH = img.naturalHeight / sliceCount;
         const sliceDstH = drawH / sliceCount;
 
-        // Smooth ramp from 0px at p=0 (seamless!) up to 220px liquid oil-paint waves
-        const waveAmp = Math.pow(mp, 1.65) * 220;
+        // Smooth ramp from 0px at p=0 (seamless!) up to full liquid oil-paint waves
+        const waveAmp = Math.pow(mp, 1.65) * (cw < 640 ? 128 : 220);
         const imgAlpha = mp < 0.52 ? 1 : Math.max(0, 1 - (mp - 0.52) / 0.48);
 
         // Expanding golden brush-ring ripples radiating from the frame as it liquefies
@@ -858,7 +859,10 @@ export default function EntranceSequence({ copy, onFinish }) {
               if (forwardDot < -0.12) return null;
 
               const vw = typeof window !== 'undefined' ? window.innerWidth : 1280;
-              const screenX = Math.sin(relAngle) * (vw * 0.56);
+              const isNarrowMobile = vw < 640;
+              const objScale = isNarrowMobile ? Math.max(0.56, vw / 660) : 1;
+              const orbitSpread = isNarrowMobile ? vw * 0.66 : vw * 0.56;
+              const screenX = Math.sin(relAngle) * orbitSpread;
               const screenY = (1 - forwardDot) * -20;
               const faceViewerRotateY = ((-relAngle * 180) / Math.PI) * 0.58;
               const perspScale = 0.78 + Math.pow(Math.max(0, forwardDot), 0.7) * 0.34;
@@ -869,7 +873,7 @@ export default function EntranceSequence({ copy, onFinish }) {
                   key={obj.id}
                   className="surround-object-card"
                   style={{
-                    width: `${obj.size}px`,
+                    width: `${(obj.size * objScale).toFixed(1)}px`,
                     opacity: periphOpacity,
                     zIndex: Math.round((forwardDot + 1) * 100),
                     transform: `translate3d(calc(-50% + ${screenX.toFixed(1)}px), calc(-50% + ${screenY.toFixed(1)}px), 0) perspective(900px) rotateY(${faceViewerRotateY.toFixed(1)}deg) scale(${perspScale.toFixed(3)})`,

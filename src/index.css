@@ -261,6 +261,18 @@ body,
   overflow: hidden;
 }
 
+.room-pan-track {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+}
+
+.mobile-floor-compass {
+  display: none;
+}
+
 .room-canvas-frame {
   position: relative;
   width: min(100vw, calc(100svh * (1600 / 960)));
@@ -1047,40 +1059,199 @@ a.creator-contact-card:hover .loc-label {
   letter-spacing: 0.05em;
 }
 
-@media (max-width: 640px) {
-  .creator-links-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* ==========================================================================
-   MOBILE & TABLET PANORAMIC SANCTUARY (≤ 860px)
-   Keeps the architectural drawing tall & tactile — swipeable left-to-right!
+   MOBILE & TOUCH EXPERIENCE:
+   1. Tall Portrait Camera Pan + Extended Loft/Floor + 3 Floor-Ledge Landmarks
+   2. Coarse-Pointer >=48px Touch Pads & Subtle Golden Aura (No Sticky Tooltips)
+   3. Thumb-Friendly Bottom-Sheet Modals & Swipeable Menu Category Pills
    ========================================================================== */
-@media (max-width: 860px) {
+@media (max-width: 860px) and (orientation: portrait) {
   .sanctuary-viewport-shell {
     justify-content: flex-start;
+    align-items: center;
     overflow-x: auto;
     overflow-y: hidden;
+    scrollbar-width: none;
     -webkit-overflow-scrolling: touch;
   }
 
-  .room-canvas-frame {
+  .sanctuary-viewport-shell::-webkit-scrollbar {
+    display: none;
+  }
+
+  .room-pan-track {
+    width: clamp(660px, 174vw, 880px);
     height: 100svh;
-    width: calc(100svh * (1600 / 960));
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-shrink: 0;
+  }
+
+  .room-canvas-frame {
+    width: 100%;
+    height: auto;
     max-width: none;
+    max-height: none;
+    aspect-ratio: 1600 / 960;
+    transform: translateY(-2.2svh);
   }
 
-  .sanctuary-modal-sheet {
-    padding: 1.5rem 1.25rem;
-    max-height: 88svh;
+  .room-architecture-svg {
+    overflow: visible;
   }
 
-  .location-details-grid {
-    grid-template-columns: 1fr;
+  .room-floor-signature {
+    display: none;
+  }
+
+  .mobile-floor-compass {
+    position: fixed;
+    left: 50%;
+    bottom: calc(0.85rem + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    z-index: 95;
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    padding: 4px;
+    max-width: 94vw;
+    background-color: var(--sheet-bg);
+    border: 1.5px solid var(--sheet-border);
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.24);
+  }
+
+  .floor-compass-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.36rem;
+    padding: 0.44rem 0.76rem;
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--text);
+    font-family: var(--font-serif);
+    font-size: 0.88rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+  }
+
+  .mobile-floor-compass.is-ar .floor-compass-pill {
+    font-family: var(--font-arabic);
+    font-size: 0.92rem;
+    letter-spacing: 0;
+  }
+
+  .compass-glyph {
+    font-size: 0.84rem;
+    color: var(--accent);
+    line-height: 1;
+  }
+
+  .floor-compass-pill.active {
+    background-color: var(--accent);
+    border-color: var(--accent);
+    color: #FAF7F0;
+  }
+
+  .floor-compass-pill.active .compass-glyph {
+    color: inherit;
+  }
+
+  [data-theme="night"] .floor-compass-pill.active {
+    color: #071124;
   }
 
   .lang-word {
-    font-size: 12px;
+    font-size: 10.5px;
+  }
+}
+
+/* Coarse-pointer touch screens: forgiving >=48px hitboxes + subtle golden glint instead of sticky hover tooltips */
+@media (hover: none), (pointer: coarse) {
+  .hero-object-hotspot::before,
+  .diegetic-hotspot::before {
+    content: '';
+    position: absolute;
+    inset: -10px;
+  }
+
+  .hotspot-tooltip {
+    display: none !important;
+  }
+
+  .hero-object-hotspot .hero-cutout-img {
+    animation: touch-hero-glint 3.8s ease-in-out infinite;
+  }
+
+  .lang-painting-frame {
+    box-shadow: 0 6px 16px rgba(200, 138, 54, 0.24);
+  }
+}
+
+@keyframes touch-hero-glint {
+  0%, 100% {
+    filter: drop-shadow(0 10px 18px rgba(18, 12, 5, 0.28));
+  }
+  50% {
+    filter: drop-shadow(0 12px 22px rgba(200, 138, 54, 0.44));
+  }
+}
+
+/* Narrow phone layout: Act 1 brush proportion + Thumb-friendly Bottom-Sheet Modals */
+@media (max-width: 640px) {
+  .tracked-brush-anchor {
+    width: clamp(90px, 23vw, 145px);
+  }
+
+  .entrance-skip-btn {
+    right: 1rem;
+    bottom: calc(1rem + env(safe-area-inset-bottom));
+    padding: 0.42rem 0.82rem;
+    font-size: 10px;
+  }
+
+  .sanctuary-modal-backdrop {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .sanctuary-modal-sheet {
+    width: 100%;
+    max-width: 100%;
+    max-height: 86svh;
+    border-left: none;
+    border-right: none;
+    border-bottom: none;
+    border-top: 2px solid var(--sheet-border);
+    padding: 1.35rem 1.2rem calc(1.65rem + env(safe-area-inset-bottom));
+  }
+
+  .modal-close-pill {
+    z-index: 20;
+    padding: 0.42rem 0.82rem;
+  }
+
+  .cafe-tabs-bar {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 0.7rem;
+  }
+
+  .cafe-tabs-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .cafe-tab-pill {
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .location-details-grid,
+  .creator-links-grid {
+    grid-template-columns: 1fr;
   }
 }
